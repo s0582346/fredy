@@ -54,6 +54,29 @@
     opacity: 0.5;
   }
 
+  /* Opened before: a pill in the photo's free corner, on the same surface as the age, and the title
+     in the colour a visited link would take. The photo is left alone - dimming it is what an
+     inactive listing does, and a seen one is still on the market. */
+  &__seen {
+    position: absolute;
+    right: @space-2;
+    bottom: @space-2;
+    display: inline-flex;
+    align-items: center;
+    gap: @space-1;
+    height: 26px;
+    padding: 0 @space-3;
+    border-radius: @radius-pill;
+    background: @color-map-panel;
+    color: @color-map-panel-strong;
+    font-size: @text-xs;
+    font-weight: @weight-medium;
+  }
+
+  &--seen &__title {
+    color: @color-muted;
+  }
+
   &--inactive &__amount,
   &--inactive &__title {
     color: @color-muted;

@@ -182,6 +182,13 @@ export default function ListingDetail() {
     fetchListing();
   }, [listingId]);
 
+  // Opening a listing marks it as seen, so the overview can show what was already looked at when
+  // the user comes back to it. Once per listing opened, not on the reload after every action here.
+  // A failure only costs the mark, so it is logged rather than shown.
+  useEffect(() => {
+    xhrPost(`/api/listings/${listingId}/seen`, {}).catch((e) => console.error('Failed to mark listing as seen:', e));
+  }, [listingId]);
+
   useEffect(() => {
     setNotesDraft(listing?.notes ?? '');
   }, [listing?.id, listing?.notes]);

@@ -30,6 +30,7 @@ import { formatDecimal } from '../number/numberService.js';
  */
 export const NEUTRAL = {
   watch: null,
+  seen: null,
   pmin: null,
   pmax: null,
   qmin: null,
@@ -67,6 +68,7 @@ export const FILTER_KEYS = [
   'hidden',
   'active',
   'watch',
+  'seen',
   'price',
   'sqm',
   'size',
@@ -268,6 +270,9 @@ export function toListingsQuery(values) {
     freeTextFilter: values.q,
     filter: {
       watchListFilter: values.watch,
+      // Whether the user has opened the listing before. Null by default: seen listings stay on the
+      // page and only carry a mark, they are left out only when this asks for it.
+      seenFilter: values.seen,
       minPrice: values.pmin,
       maxPrice: values.pmax,
       minPricePerSqm: values.qmin,
@@ -350,6 +355,7 @@ export function describeActiveFilters(values, { t, jobs = [], providers = [], lo
     hidden: () => t('listings.filterHidden'),
     active: () => (values.active === true ? t('listings.filterActive') : t('listings.filterInactive')),
     watch: () => (values.watch === true ? t('listings.filterWatched') : t('listings.filterUnwatched')),
+    seen: () => (values.seen === true ? t('listings.filterSeen') : t('listings.filterUnseen')),
     price: () => rangeText(values, 'price', money),
     sqm: () => `${rangeText(values, 'sqm', money)}/m²`,
     size: () => `${rangeText(values, 'size', (value) => formatDecimal(value, locale))} m²`,
@@ -426,6 +432,15 @@ export const QUICK_FILTERS = [
     labelKey: 'nav.watchlist',
     isOn: (values) => values.watch === true,
     toggle: (values) => ({ watch: values.watch === true ? null : true, page: 1 }),
+  },
+  {
+    // Working through a long list: everything not opened yet, with what was already looked at out
+    // of the way for as long as the chip is lit.
+    id: 'unseen',
+    key: 'seen',
+    labelKey: 'listings.filterUnseen',
+    isOn: (values) => values.seen === false,
+    toggle: (values) => ({ seen: values.seen === false ? null : false, page: 1 }),
   },
   {
     id: 'applied',

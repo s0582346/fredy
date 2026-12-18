@@ -4,7 +4,7 @@
  */
 
 import { Link } from 'react-router';
-import { IconPaperclip } from '@douyinfe/semi-icons';
+import { IconEyeOpened, IconPaperclip } from '@douyinfe/semi-icons';
 import { listingPictureSrc } from '../../../services/listings/listingPictures.js';
 import { formatListingPrice } from '../../../services/price/priceService.js';
 import { formatDecimal } from '../../../services/number/numberService.js';
@@ -87,7 +87,9 @@ const ListingsGrid = ({
           // link's alone: letting it reach the card as well navigated twice.
           <div
             key={item.id}
-            className={`listingsGrid__card${item.is_active ? '' : ' listingsGrid__card--inactive'}`}
+            className={`listingsGrid__card${item.is_active ? '' : ' listingsGrid__card--inactive'}${
+              item.isSeen ? ' listingsGrid__card--seen' : ''
+            }`}
             onClick={(event) => {
               if (event.target.closest('a') == null) onNavigate(item.id);
             }}
@@ -102,6 +104,14 @@ const ListingsGrid = ({
                 <span className="listingsGrid__card__age">{t('listings.cardInactive')}</span>
               )}
               <ScamBadge listing={item} variant="onImage" />
+              {/* Opened before. Only a mark: a seen listing keeps its place in the list, it just
+                  stops looking new to someone working through a long one. */}
+              {item.isSeen ? (
+                <span className="listingsGrid__card__seen" title={t('listings.cardSeenHint')}>
+                  <IconEyeOpened size="small" />
+                  {t('listings.cardSeen')}
+                </span>
+              ) : null}
               <WatchToggle listing={item} onWatch={onWatch} variant="overlay" />
             </div>
 

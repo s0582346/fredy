@@ -113,6 +113,21 @@ export default function ListingsFilterPanel({
           <Radio value="true">{t('listings.filterWatched')}</Radio>
           <Radio value="false">{t('listings.filterUnwatched')}</Radio>
         </RadioGroup>
+
+        <FilterHelp>{t('listings.filterSeenHelp')}</FilterHelp>
+        <RadioGroup
+          type="button"
+          buttonSize="middle"
+          value={values.seen === null ? 'all' : String(values.seen)}
+          onChange={(e) => {
+            const value = e.target.value;
+            onChange({ seen: value === 'all' ? null : value === 'true', page: 1 });
+          }}
+        >
+          <Radio value="all">{t('listings.filterAll')}</Radio>
+          <Radio value="false">{t('listings.filterUnseen')}</Radio>
+          <Radio value="true">{t('listings.filterSeen')}</Radio>
+        </RadioGroup>
       </FilterGroup>
 
       <FilterGroup title={t('listings.filterGroupApplication')}>

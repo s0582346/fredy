@@ -68,6 +68,8 @@ const LISTINGS_URL_STATE = {
   dir: { defaultValue: 'desc', codec: parseString },
   q: { defaultValue: null, codec: parseString },
   watch: { defaultValue: null, codec: parseNullableBoolean },
+  // Whether the listing was opened before: null both, false only the ones not opened yet.
+  seen: { defaultValue: null, codec: parseNullableBoolean },
   // The key facts, each a lower and an upper bound, either of which may be missing.
   pmin: { defaultValue: null, codec: parseBound },
   pmax: { defaultValue: null, codec: parseBound },

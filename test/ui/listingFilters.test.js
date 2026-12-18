@@ -150,6 +150,32 @@ describe('listingFilters', () => {
       expect(quick('noStatus').isOn(none)).toBe(true);
     });
 
+    it('leaves seen listings in by default, and the unseen chip takes them out', () => {
+      expect(toListingsQuery(defaults()).filter.seenFilter).toBeNull();
+      expect(isActiveFilter('seen', defaults())).toBe(false);
+      expect(quick('unseen').isOn(defaults())).toBe(false);
+
+      const unseen = { ...defaults(), ...quick('unseen').toggle(defaults()) };
+      expect(unseen).toMatchObject({ seen: false, page: 1 });
+      expect(quick('unseen').isOn(unseen)).toBe(true);
+      expect(toListingsQuery(unseen).filter.seenFilter).toBe(false);
+      expect(describeActiveFilters(unseen, { t }).find((chip) => chip.key === 'seen')?.label).toBe(
+        'listings.filterUnseen',
+      );
+
+      const off = { ...unseen, ...quick('unseen').toggle(unseen) };
+      expect(off.seen).toBeNull();
+    });
+
+    it('names "only seen" from the drawer as its own chip', () => {
+      const seen = { ...defaults(), seen: true };
+      expect(quick('unseen').isOn(seen)).toBe(false);
+      expect(describeActiveFilters(seen, { t }).find((chip) => chip.key === 'seen')?.label).toBe(
+        'listings.filterSeen',
+      );
+      expect(clearFilter('seen')).toEqual({ seen: null, page: 1 });
+    });
+
     it('lights nothing for activity while the hidden view is on', () => {
       const hidden = { ...defaults(), ...showPatch('hidden') };
       expect(quick('active').isOn(hidden)).toBe(false);

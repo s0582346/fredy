@@ -84,10 +84,16 @@ const ListingsTable = ({
             )}
             {/* Under the headline rather than in front of it. In front, the badge had to give up
                 its word to leave room for the title, and a warning without a word is a shape. */}
-            {(!item.is_active || item.scam_signals?.length > 0 || item.scam_override != null) && (
+            {(!item.is_active || item.isSeen || item.scam_signals?.length > 0 || item.scam_override != null) && (
               <div className="listingsTable__row__flags">
                 <ScamBadge listing={item} />
                 {!item.is_active && <span className="listingsTable__row__inactive">{t('listings.cardInactive')}</span>}
+                {/* Opened before; the same pill shape as "inactive", since both are a state. */}
+                {item.isSeen ? (
+                  <span className="listingsTable__row__inactive" title={t('listings.cardSeenHint')}>
+                    {t('listings.cardSeen')}
+                  </span>
+                ) : null}
               </div>
             )}
           </div>
