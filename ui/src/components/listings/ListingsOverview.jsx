@@ -209,6 +209,9 @@ const ListingsOverview = ({ onAddListing } = {}) => {
   }, [requestKey]);
 
   const loadDataRef = useRef(loadData);
+  // The page's root element, so the scroll restoration can tell its own scrolling from the clamp
+  // that happens when a listing opens.
+  const rootRef = useRef(null);
   useEffect(() => {
     loadDataRef.current = loadData;
   }, [loadData]);
@@ -359,7 +362,7 @@ const ListingsOverview = ({ onAddListing } = {}) => {
   // Opening a listing and coming back must land where the user left off - the overview is the
   // one view people page through item by item, and starting at the top every time means finding
   // your place by hand on every return.
-  useScrollRestoration('listings', listings.length > 0);
+  useScrollRestoration('listings', listings.length > 0, rootRef);
 
   // The filters the quick chips already show as switched on, so the removable chips below do not
   // repeat them.
@@ -385,7 +388,7 @@ const ListingsOverview = ({ onAddListing } = {}) => {
   ];
 
   return (
-    <div className="listingsOverview">
+    <div className="listingsOverview" ref={rootRef}>
       <div className="listingsOverview__toolbar">
         <div className="listingsOverview__topbar">
           <Tooltip content={t('listings.filterSearchHelp')} trigger="hover" position="top">

@@ -43,6 +43,33 @@ function writeSaved(key, value) {
 }
 
 /**
+ * The scroll listener of one view: it saves the container's offset, but only while the view's own
+ * content is still on the page.
+ *
+ * Opening a listing swaps the page in one commit, and React Router runs that as a transition, so the
+ * listener is only taken off after the browser has painted. In between, the container holds the
+ * detail page's short loading state, the browser clamps its offset to near the top and fires a
+ * scroll event - and saving that overwrote the position the user had left the list at, so coming
+ * back restored the top of the list. A scroll the view's content is no longer part of is not the
+ * view's scroll, so it is ignored.
+ *
+ * @param {{scrollTop: number}} container The scroll container.
+ * @param {() => ({isConnected: boolean}|null|undefined)} getRoot The view's root element, or null
+ *   before it is rendered. Without a root, every scroll is saved, as before.
+ * @param {(value: number) => void} save
+ * @returns {() => void} The scroll handler.
+ */
+export function scrollSaver(container, getRoot, save) {
+  return () => {
+    const root = getRoot();
+    if (root != null && !root.isConnected) {
+      return;
+    }
+    save(container.scrollTop);
+  };
+}
+
+/**
  * Remember where the user was in a scrollable view and put them back there when they come back
  * to it, so opening a listing and returning does not throw them to the top of the list again.
  *
@@ -52,9 +79,11 @@ function writeSaved(key, value) {
  *
  * @param {string} key Identifies the view; separate views keep separate positions.
  * @param {boolean} ready Whether the content that gives the container its height is rendered.
+ * @param {{current: HTMLElement|null}} [rootRef] The view's root element. Scrolls that happen after
+ *   it left the page are not saved - see {@link scrollSaver}.
  * @returns {void}
  */
-export function useScrollRestoration(key, ready) {
+export function useScrollRestoration(key, ready, rootRef) {
   const restored = useRef(false);
 
   useEffect(() => {
@@ -66,7 +95,7 @@ export function useScrollRestoration(key, ready) {
     if (el == null) {
       return;
     }
-    const onScroll = () => writeSaved(key, el.scrollTop);
+    const onScroll = scrollSaver(el, () => rootRef?.current, (value) => writeSaved(key, value));
     el.addEventListener('scroll', onScroll, { passive: true });
     return () => el.removeEventListener('scroll', onScroll);
   }, [key]);
