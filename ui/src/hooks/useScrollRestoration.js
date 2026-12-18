@@ -53,17 +53,23 @@ function writeSaved(key, value) {
  * back restored the top of the list. A scroll the view's content is no longer part of is not the
  * view's scroll, so it is ignored.
  *
+ * By the time that scroll arrives React has also emptied the view's ref, so an empty ref means the
+ * view is gone too, not "save as before". The listener is attached after the first render, when the
+ * ref is already set.
+ *
  * @param {{scrollTop: number}} container The scroll container.
- * @param {() => ({isConnected: boolean}|null|undefined)} getRoot The view's root element, or null
- *   before it is rendered. Without a root, every scroll is saved, as before.
+ * @param {(() => ({isConnected: boolean}|null|undefined))|null} getRoot Reads the view's root
+ *   element from its ref. Null when the view gave no ref: then every scroll is saved, as before.
  * @param {(value: number) => void} save
  * @returns {() => void} The scroll handler.
  */
 export function scrollSaver(container, getRoot, save) {
   return () => {
-    const root = getRoot();
-    if (root != null && !root.isConnected) {
-      return;
+    if (getRoot != null) {
+      const root = getRoot();
+      if (root == null || !root.isConnected) {
+        return;
+      }
     }
     save(container.scrollTop);
   };
@@ -95,7 +101,7 @@ export function useScrollRestoration(key, ready, rootRef) {
     if (el == null) {
       return;
     }
-    const onScroll = scrollSaver(el, () => rootRef?.current, (value) => writeSaved(key, value));
+    const onScroll = scrollSaver(el, rootRef == null ? null : () => rootRef.current, (value) => writeSaved(key, value));
     el.addEventListener('scroll', onScroll, { passive: true });
     return () => el.removeEventListener('scroll', onScroll);
   }, [key]);

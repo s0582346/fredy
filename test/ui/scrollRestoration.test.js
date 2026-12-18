@@ -15,8 +15,9 @@ describe('scrollSaver', () => {
   const setup = (root) => {
     const container = { scrollTop: 0 };
     const saved = [];
-    const onScroll = scrollSaver(container, () => root, (value) => saved.push(value));
-    return { container, saved, onScroll };
+    const ref = { current: root };
+    const onScroll = scrollSaver(container, () => ref.current, (value) => saved.push(value));
+    return { container, saved, onScroll, ref };
   };
 
   it('saves the offset while the view is on the page', () => {
@@ -41,10 +42,23 @@ describe('scrollSaver', () => {
     expect(saved).toEqual([2400]);
   });
 
-  it('saves every scroll when the view gave no root, as before', () => {
-    const { container, saved, onScroll } = setup(null);
-    container.scrollTop = 300;
+  it('keeps the last offset when React has already emptied the ref', () => {
+    // What the browser really did: the clamp arrived after the unmount had set ref.current to null.
+    const { container, saved, onScroll, ref } = setup({ isConnected: true });
+    container.scrollTop = 3000;
     onScroll();
+
+    ref.current = null;
+    container.scrollTop = 0;
+    onScroll();
+
+    expect(saved).toEqual([3000]);
+  });
+
+  it('saves every scroll when the view gave no ref at all, as before', () => {
+    const container = { scrollTop: 300 };
+    const saved = [];
+    scrollSaver(container, null, (value) => saved.push(value))();
 
     expect(saved).toEqual([300]);
   });
